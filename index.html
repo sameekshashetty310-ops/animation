@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Animation ❤️</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: black;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100vh;
+        }
+    </style>
+</head>
+
+<body>
+
+<canvas id="heart"></canvas>
+
+<script>
+const canvas = document.getElementById("heart");
+const ctx = canvas.getContext("2d");
+
+let points = [];
+let i = 0;
+let j = 0;
+
+let L, xo, yo, xi, yi;
+let a, f;
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+// Generate heart coordinates
+for (let k = 0; k < 320; k++) {
+
+    a = 2 * Math.PI * k / 320;
+
+    xo = 16 * (Math.sin(a) ** 3) * 16;
+
+    yo = (
+        13 * Math.cos(a)
+        - 5 * Math.cos(2 * a)
+        - 2 * Math.cos(3 * a)
+        - Math.cos(4 * a)
+    ) * 16;
+
+    points.push({xo, yo});
+}
+
+// Draw animation
+function animate() {
+
+    if (i >= 320) {
+        return;
+    }
+
+    let p = points[i];
+
+    if (j === 0) {
+
+        L = Math.random() * (0.5 - 0.15) + 0.15;
+
+        xo = p.xo;
+        yo = p.yo;
+
+        xi = xo * (1 - L);
+        yi = yo * (1 - L);
+    }
+
+    f = j / 10;
+
+    let x1 = xo + (xi - xo) * f;
+    let y1 = yo + (yi - yo) * f;
+
+    let x2 = xo + (xi - xo) * (f + 0.1);
+    let y2 = yo + (yi - yo) * (f + 0.1);
+
+    let R = (1 - 0.6 * f) * 255;
+    let G = (0.7 * (1 - f)) * 255;
+    let B = (0.8 * (1 - f)) * 255;
+
+    let scale = Math.min(
+        canvas.width / 600,
+        canvas.height / 500
+    );
+
+    let cx = canvas.width / 2;
+    let cy = canvas.height / 2;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        cx + x1 * scale,
+        cy - y1 * scale
+    );
+
+    ctx.lineTo(
+        cx + x2 * scale,
+        cy - y2 * scale
+    );
+
+    ctx.strokeStyle = `rgb(${R}, ${G}, ${B})`;
+    ctx.lineWidth = Math.max(1, 2 * scale);
+    ctx.shadowBlur = 5;
+    ctx.shadowColor = "red";
+
+    ctx.stroke();
+
+    j++;
+
+    if (j >= 10) {
+        j = 0;
+        i++;
+    }
+
+    setTimeout(animate, 20);
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
